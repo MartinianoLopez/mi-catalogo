@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <base href="/mi-catalogo/">
+
+  <meta charset="UTF-8">
+  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+  <meta name="description" content="Catálogo de productos con precios en pesos argentinos e imágenes listas para WhatsApp.">
+  <meta name="theme-color" content="#1F6F5B">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+
+  <!-- iOS / iPadOS: pantalla completa al instalar en pantalla de inicio -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Mi Catálogo">
+  <link rel="apple-touch-icon" href="icons/Icon-180.png">
+
+  <link rel="icon" type="image/png" href="favicon.png"/>
+  <title>Mi Catálogo</title>
+  <link rel="manifest" href="manifest.json">
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: #FAF9F6;
+      overscroll-behavior: none;
+    }
+  </style>
+</head>
+<body>
+  <script>
+    // Registro propio del service worker (el de Flutter 3.50 está deprecado
+    // y se desregistra solo). Se recarga una única vez la primera vez para
+    // que toda la primera carga quede bajo control del SW y en caché offline.
+    (function () {
+      if (!('serviceWorker' in navigator)) return;
+      var isFirstControl = !navigator.serviceWorker.controller;
+      var reloading = false;
+      navigator.serviceWorker.addEventListener('controllerchange', function () {
+        if (!isFirstControl || reloading) return;
+        if (sessionStorage.getItem('pwa_sw_ready') === '1') return;
+        reloading = true;
+        sessionStorage.setItem('pwa_sw_ready', '1');
+        window.location.reload();
+      });
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('sw.js', { scope: './' }).catch(function (err) {
+          console.warn('No se pudo registrar el service worker:', err);
+        });
+      });
+    })();
+  </script>
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>
